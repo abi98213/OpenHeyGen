@@ -1,7 +1,7 @@
 /** Finds the person in a picture or video frame, on this device. Nothing is uploaded. See README.md for the licences. */
 import type { Cutter } from '@openheygen/studio-core';
 import modelUrl from './selfie_segmenter.tflite?url';
-import { edgeAlpha, fitWithin, hasPerson } from './mask.ts';
+import { edgeAlpha, fitWithin, hasPerson, smooth } from './mask.ts';
 
 /** The model looks at a small square, whatever the size of the picture. */
 const MODEL_SIDE = 256;
@@ -48,7 +48,7 @@ export async function loadCutter(): Promise<Cutter> {
       const person = result.confidenceMasks?.at(-1);
       if (!person) return;
       const confidence = person.getAsFloat32Array(); found = hasPerson(confidence);
-      mask = new ImageData(edgeAlpha(confidence), person.width, person.height);
+      mask = new ImageData(edgeAlpha(smooth(confidence, person.width)), person.width, person.height);
     });
     if (!mask) throw new Error('No mask was returned.');
     // A person may walk out of a video. A photo without one is a mistake, so it stays whole.
