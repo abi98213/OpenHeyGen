@@ -45,7 +45,7 @@ This is an early version, 0.1.0.
 | State | Parts |
 | --- | --- |
 | **Works** | Video agent (brief to storyboard to studio), scene editor with undo and autosave, avatars from a photo, voices, recordings, captions and SRT, music, templates, brand systems, translated copies of a project, folders and trash, export as MP4 or WebM, local runner |
-| **Not tried yet** | The hosted providers with a real account, a talking-photo model in the runner, the runner on Windows and Linux, and a hosted copy talking to the runner. Their code is tested against made-up replies only |
+| **Not tried yet** | The hosted providers with a real account, a talking-photo model in the runner, removing the background behind an avatar in a browser, the runner on Windows and Linux, and a hosted copy talking to the runner. Their code is tested against made-up replies only |
 | **Marked stub** | Buttons and pages that show the design and answer "Not built yet", such as PPT/PDF to video, the creative studio, AI clipping and the chat mode of the agent. [What is left to build](docs/todo.md) says what each one needs |
 
 Want to finish one? Pick it from the list and follow [CONTRIBUTING.md](CONTRIBUTING.md#finish-a-stub).

@@ -21,11 +21,6 @@ export const studio = {
     will: 'You say how a line should sound, such as calmer or more excited, and the voice follows.',
     needs: 'A delivery field on the voice stage in the contracts package, and a voice module that can follow it.',
   },
-  'studio-remove-background': {
-    title: 'Remove the background', runs: 'runner', start: 'apps/web/src/editor/toolbar.tsx',
-    will: 'Cuts the person or object out of its picture, so the background of the scene shows behind it.',
-    needs: 'A new stage in the contracts package and a cut-out model for photos and moving pictures.',
-  },
   'studio-ai-edit': {
     title: 'Edit a picture with AI', runs: 'runner', start: 'apps/web/src/editor/toolbar.tsx',
     will: 'You describe a change, and a new version of the picture takes its place.',

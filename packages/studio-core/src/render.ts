@@ -2,6 +2,7 @@
 import { FRAME_SIZE, type Project, type TakeSegment } from '@openheygen/contracts';
 import type { FrameImages, PreviewHandle, RenderOptions, RenderResult, StudioStore } from './api.ts';
 import { assetKey, avatarKey, drawFrame, loadFrameFonts, projectText } from './compose.ts';
+import { cutoutFailed, loadCutout, usesCutout } from './cutout.ts';
 import { cancellable, throwIfCancelled } from './errors.ts';
 import { isTakeCurrent } from './hash.ts';
 import { FrameVideo, loadImage } from './media.ts';
@@ -239,6 +240,9 @@ class Player {
     }
     if (video?.failed && this.hooks.strict) { this.fail(this.videoError(index)); return; }
     this.draw(time, index);
+    if (this.hooks.strict && this.project.scenes[clip.sceneIndex]!.layout.cutout && cutoutFailed()) {
+      this.fail(new Error(`The background of scene ${clip.sceneIndex + 1} could not be removed. Use a photo that clearly shows a person, or keep the background in the Avatar panel.`)); return;
+    }
     this.hooks.onTime?.(time, true);
   };
   private async waitForVideo(video: FrameVideo, clip: Clip, index: number, time: number): Promise<void> {
@@ -296,6 +300,7 @@ async function loadPlayer({ canvas, project: source, store, hooks, signal = NEVE
       if (!music && hooks.strict) throw new Error(`The music file ${project.music.name} is missing or damaged. Choose another track, then export.`);
     }
     await loadFrameFonts(projectText(project));
+    if (usesCutout(project)) await loadCutout().catch((error: unknown) => { if (hooks.strict) throw error; });
     throwIfCancelled(signal);
     return new Player(canvas, project, audio, output(audio), images, speech, videoBlobs, music, hooks);
   } catch (error) { void audio.close(); throw error; }

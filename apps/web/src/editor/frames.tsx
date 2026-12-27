@@ -1,6 +1,6 @@
 /** Pictures for drawFrame, and small painted frames for thumbnails. */
 import { FRAME_SIZE, type Avatar, type Project, type Scene } from '@openheygen/contracts';
-import { assetKey, avatarKey, drawFrame, isTakeCurrent, loadFrameFonts, type FrameImages, type StudioStore } from '@openheygen/studio-core';
+import { assetKey, avatarKey, drawFrame, isTakeCurrent, loadCutout, loadFrameFonts, usesCutout, type FrameImages, type StudioStore } from '@openheygen/studio-core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 async function decode(store: StudioStore, assetId: string): Promise<HTMLImageElement | null> {
@@ -30,6 +30,8 @@ export function useFrameImages(store: StudioStore, project: Project, avatars: Av
   }, [store, byKey]);
   const text = useMemo(() => [...new Set(project.scenes.flatMap((s) => [s.script, ...s.elements.map((e) => (e.type === 'text' ? e.text : ''))]).join(''))].join(''), [project.scenes]);
   useEffect(() => { let live = true; void loadFrameFonts(text).then(() => { if (live) setVersion((v) => v + 1); }); return () => { live = false; }; }, [text]);
+  const cutout = usesCutout(project);
+  useEffect(() => { let live = true; if (cutout) loadCutout().then(() => { if (live) setVersion((v) => v + 1); }, () => undefined); return () => { live = false; }; }, [cutout]);
   return useMemo(() => ({ get: (key) => cache.current.get(byKey.get(key) ?? '') ?? undefined }), [byKey, version]);
 }
 

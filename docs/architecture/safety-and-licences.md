@@ -54,7 +54,8 @@ A model has up to four licences: code, weights, bundled parts and training data.
 | Who speaks when | `nvidia/Nemotron-3-Diarization` | OpenMDW 1.1 | Read those terms first. Up to 8 speakers |
 | Voice and music apart | `inworld/voice-isolator-v1.5` | Apache 2.0 | Could replace the separator in LongCat |
 | Finding faces | MediaPipe BlazeFace, `opencv/face_detection_yunet` | Apache 2.0, MIT | Safe replacements for InsightFace and RetinaFace |
-| Background removal | `ZhengPeng7/BiRefNet` | MIT | Name it yourself in `rembg` |
+| Background removal, in the page | MediaPipe selfie segmenter | Apache 2.0, from its [model card](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf) | Already used. The only model file in this repository, 250 KB. See [its readme](../../apps/web/src/cutout/README.md) |
+| Background removal, finer | `ZhengPeng7/BiRefNet` | MIT | Name it yourself in `rembg` |
 | Upscaling | `JunhaoZhuang/FlashVSR-v1.1`, `xinntao/Real-ESRGAN` | Apache 2.0, BSD-3 | The weights of Real-ESRGAN state no licence |
 | Moderation | `Qwen/Qwen3Guard-Gen-4B`, `Marqo/nsfw-image-detection-384` | Apache 2.0 | A first filter, not enough by itself |
 | Marking | `contentauth/c2pa-rs`, `facebook/video_seal`, `facebook/audioseal` | MIT, Apache 2.0 | |
@@ -63,6 +64,7 @@ Labels on model pages often leave out what a model depends on. Read the licences
 
 **Traps**
 
+- **`@mediapipe/tasks-vision` 1.0 and later** sends usage metrics to Google and has no switch for it. Stay on 0.10.35, which has no such code. A test fails if that changes.
 - **InsightFace models** are for non-commercial research only, although the code is MIT. LatentSync, Ditto, LivePortrait, ComplexSync and LipForcing use them.
 - **Wav2Lip, F5-TTS weights, XTTS and CodeFormer** are not free for commercial use.
 - **HunyuanVideo-Avatar** excludes the EU, the UK and South Korea. Models that reuse its parts inherit that.

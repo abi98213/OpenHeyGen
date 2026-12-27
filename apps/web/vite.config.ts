@@ -3,7 +3,7 @@ import { defineConfig, type Plugin } from 'vite';
 
 /** A static host cannot send headers, so the policy ships inside the page. Only for builds: dev needs inline scripts. */
 const csp = [
-  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "font-src 'self' data:",
+  "default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'", "font-src 'self' data:",
   "img-src 'self' blob: data:", "media-src 'self' blob: data: https:",
   // Users may add their own https endpoint, so any https host is allowed. Scripts are not.
   "connect-src 'self' blob: data: https: http://127.0.0.1:* http://localhost:*",

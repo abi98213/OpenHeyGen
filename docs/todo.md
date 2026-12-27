@@ -73,14 +73,6 @@ You say how a line should sound, such as calmer or more excited, and the voice f
 - Has to run on your own computer
 - Start in [apps/web/src/editor/voice.tsx](../apps/web/src/editor/voice.tsx), id `studio-voice-director`
 
-### Remove the background
-
-Cuts the person or object out of its picture, so the background of the scene shows behind it.
-
-- Needs: A new stage in the contracts package and a cut-out model for photos and moving pictures.
-- Has to run on your own computer
-- Start in [apps/web/src/editor/toolbar.tsx](../apps/web/src/editor/toolbar.tsx), id `studio-remove-background`
-
 ### Edit a picture with AI
 
 You describe a change, and a new version of the picture takes its place.

@@ -52,9 +52,14 @@ describe('project files', () => {
     expect(await store.avatars.get('person')).toEqual(before);
     expect((await store.assets.get(before.photoAssetId))!.blob.size).toBe(100_000);
   });
+  it('keeps a removed background, and reads files from before it existed', async () => {
+    const cutout = async (change: (layout: any) => void) => (await importProject(store, await edit((f) => change(f.project.scenes[0].layout)))).project.scenes[0]!.layout.cutout;
+    expect(await cutout((l) => { l.cutout = true; })).toBe(true);
+    expect(await cutout((l) => { delete l.cutout; })).toBeUndefined();
+  });
   it('rejects damaged or hostile files and stores nothing', async () => {
     const cases: Array<(f: any) => void> = [
-      (f) => { f.project.scenes[0].layout.x = 'left'; }, (f) => { f.project.scenes[0].background = { kind: 'video' }; }, (f) => { f.project.aspect = '4:3'; }, (f) => { f.project.scenes = []; },
+      (f) => { f.project.scenes[0].layout.x = 'left'; }, (f) => { f.project.scenes[0].layout.cutout = 'yes'; }, (f) => { f.project.scenes[0].background = { kind: 'video' }; }, (f) => { f.project.aspect = '4:3'; }, (f) => { f.project.scenes = []; },
       (f) => { f.assets[0].type = 'image/svg+xml'; }, (f) => { f.assets.pop(); f.assets.pop(); }, (f) => { f.assets[0].data = '***'; }, (f) => { f.project.schemaVersion = 0; }, (f) => { f.format = 'other'; },
       (f) => { f.version = 99; }, (f) => { f.project.scenes[0].avatarId = 'nobody'; }, (f) => { f.assets.push(f.assets[0]); },
     ];

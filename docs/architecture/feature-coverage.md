@@ -11,6 +11,7 @@ Features that people expect from a commercial avatar studio, and where OpenHeyGe
 | Captions in the video and as an SRT file | works | Timing is exact with ElevenLabs and estimated otherwise |
 | Background music | works | |
 | Templates and brand systems | works | Colours and a logo. Fonts and motion are not built |
+| Remove the background behind the avatar | in progress | Built for photos and talking videos, in the browser. Needs WebGL. Not tried in a browser that has it yet |
 | Folders and trash | works | |
 | Glossary of names and product words | in progress | You can write, import and export terms. Voices and translations do not use them yet |
 | Batch mode | in progress | Saves every script and avatar as projects. You still generate each one yourself |
@@ -32,7 +33,7 @@ Features that people expect from a commercial avatar studio, and where OpenHeyGe
 | Public API and webhooks | plan | Later |
 | Video from a presentation or PDF | plan | The page shows the design. Not scheduled |
 | Chat with the agent about the plan, and pictures chosen by it | plan | Marked in the agent page. Not scheduled |
-| Background removal and upscaling | plan | Later, in the runner or through a source |
+| Finer background removal, and upscaling | plan | Later, in the runner or through a source |
 | Bundled synthetic starter avatars | plan | Later, with documented licences, to test without a photo of your own |
 | Library of real actors or voices of unknown origin | not planned | Too much risk for the people in it |
 

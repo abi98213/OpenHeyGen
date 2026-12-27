@@ -2,6 +2,7 @@
 import { FRAME_SIZE, type Aspect, type AvatarLayout, type CaptionSettings, type Project, type Scene, type SceneElement, type TextElement } from '@openheygen/contracts';
 import type { FrameImages } from './api.ts';
 import { buildCues, captionStyle, cueAt, sceneDuration, sceneWords, type Cue } from './captions.ts';
+import { cutOut } from './cutout.ts';
 import { graphemes, isRtl, needsSpace, tokenize } from './text.ts';
 
 /**
@@ -146,7 +147,8 @@ export function drawFrame(ctx: CanvasRenderingContext2D, project: Project, scene
       const box = avatarBox(scene.layout, frame);
       ctx.save();
       if (box.radius > 0) { roundRect(ctx, box, box.radius); ctx.clip(); }
-      drawCrop(ctx, avatar.source, avatarCrop(scene.layout, avatar.size, box), box);
+      const source = (scene.layout.cutout && cutOut(avatar.source)) || avatar.source;
+      drawCrop(ctx, source, avatarCrop(scene.layout, mediaSize(source), box), box);
       ctx.restore();
     }
     const fraction = clamp(timeSec / sceneDuration(scene), 0, 1);

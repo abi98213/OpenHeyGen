@@ -14,7 +14,7 @@ const MB = 1024 * 1024;
 export const LIMITS = { json: 256 * 1024, photo: 20 * MB, upload: 120 * MB, prompt: 2000 };
 /** Same policy as the static build (apps/web/vite.config.ts), plus rules that only work as headers. */
 export const CSP = [
-  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "font-src 'self' data:",
+  "default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'", "font-src 'self' data:",
   "img-src 'self' blob: data:", "media-src 'self' blob: data: https:",
   "connect-src 'self' blob: data: https: http://127.0.0.1:* http://localhost:*",
   "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",

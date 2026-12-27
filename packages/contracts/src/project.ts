@@ -9,7 +9,11 @@ export const FRAME_SIZE: Record<Aspect, { width: number; height: number }> = {
 export interface VoiceChoice { providerId: string; voiceId: string; name: string; speed: number; volume: number }
 export type Background = { kind: 'color'; color: string } | { kind: 'image'; assetId: string };
 /** full = photo fills the frame, circle = round cut-out, closeup = zoomed on the face. */
-export interface AvatarLayout { mode: 'full' | 'circle' | 'closeup'; radius: number; x: number; y: number; scale: number }
+export interface AvatarLayout {
+  mode: 'full' | 'circle' | 'closeup'; radius: number; x: number; y: number; scale: number;
+  /** Show only the person, with the scene background behind them. */
+  cutout?: boolean;
+}
 
 interface ElementBase {
   id: string; name: string;

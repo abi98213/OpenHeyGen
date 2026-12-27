@@ -7,6 +7,7 @@ import { useApp } from '../services.tsx';
 import { ColorField } from './controls.tsx';
 import { useEditor } from './context.tsx';
 import { MenuItem, Popover } from './menu.tsx';
+import { useRemoveBackground } from './remove-background.ts';
 
 const ALIGN = { left: { next: 'center', name: 'left', icon: AlignLeft }, center: { next: 'right', name: 'centre', icon: AlignCenter }, right: { next: 'left', name: 'right', icon: AlignRight } } as const;
 export const LAYOUTS: Record<AvatarLayout['mode'], { name: string; start: Pick<AvatarLayout, 'x' | 'y' | 'scale'> }> = {
@@ -53,12 +54,12 @@ function TextTools({ element: e, set }: { element: TextElement; set: (patch: Par
 }
 
 export function AvatarToolbar() {
-  const { state, scene, openTool } = useEditor(); const { layout } = scene;
+  const { state, scene, openTool } = useEditor(); const { layout } = scene; const cut = useRemoveBackground();
   return <div className="ed-toolbar" role="toolbar" aria-label="Avatar options">
     <button type="button" className="ed-act" onClick={() => openTool('avatar', 'replace')}><Repeat2 size={14} />Replace</button>
     <label className="ed-act"><Image size={14} aria-hidden="true" /><span className="sr-only">Avatar layout</span><select value={layout.mode} onChange={(e) => { const mode = e.target.value as AvatarLayout['mode']; state.updateScene(scene.id, { layout: { ...layout, mode, ...LAYOUTS[mode].start } }); }}>
       {Object.entries(LAYOUTS).map(([id, { name }]) => <option key={id} value={id}>{name}</option>)}</select></label>
     <button type="button" className="ed-act" onClick={() => { openTool('avatar'); setTimeout(() => document.getElementById('ed-background')?.scrollIntoView({ block: 'start' }), 60); }}><Palette size={14} />Background</button>
-    <StubButton stub="studio-remove-background" className="ed-act"><UserRoundX size={14} aria-hidden="true" />Remove background</StubButton><Motion />
+    <button type="button" className="ed-act" disabled={cut.loading} onClick={() => void cut.set(!cut.removed)}><UserRoundX size={14} aria-hidden="true" />{cut.loading ? 'Getting ready' : cut.removed ? 'Restore background' : 'Remove background'}</button><Motion />
   </div>;
 }

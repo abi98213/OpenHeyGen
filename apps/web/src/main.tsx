@@ -1,5 +1,5 @@
 import '@openheygen/ui-theme/theme.css';
-import { openStore } from '@openheygen/studio-core';
+import { openStore, registerCutout } from '@openheygen/studio-core';
 import { BRAND } from '@openheygen/ui-theme';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -7,6 +7,8 @@ import { Root } from './root.tsx';
 import { AppProvider } from './services.tsx';
 
 document.title = BRAND.name;
+// Several megabytes, so it is only fetched when a scene uses it.
+registerCutout(async () => (await import('./cutout/cutout.ts')).loadCutter());
 const root = createRoot(document.getElementById('root')!);
 openStore().then(
   (store) => root.render(<StrictMode><AppProvider store={store}><Root /></AppProvider></StrictMode>),

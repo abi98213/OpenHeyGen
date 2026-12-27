@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** Every page opens, every link leads to a page, and every unfinished button says so. */
 import 'fake-indexeddb/auto';
-import { createProject, openStore, type StudioStore } from '@openheygen/studio-core';
+import { createProject, openStore, registerCutout, type StudioStore } from '@openheygen/studio-core';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -80,3 +80,18 @@ test('a project moved to the trash from the studio can be restored at its own ad
   await act(async () => { location.hash = `#/studio/${project.id}`; }); await press('Restore and open');
   await until('the studio', () => document.querySelector('.ed-text')); expect((await store.projects.get(project.id))!.trashedAt).toBeFalsy();
 });
+
+test('the background of an avatar can be removed and restored, and stays when the browser cannot do it', async () => {
+  const deeper = await fill(); const [project] = (await store.projects.list()).filter((p) => p.title === 'Tour');
+  await store.projects.put({ ...project!, scenes: project!.scenes.map((s) => ({ ...s, avatarId: 'a' })) });
+  registerCutout(() => Promise.reject(new Error('no WebGL'))); await start(); await visit(deeper.at(-1)!);
+  const button = (name: string) => until(name, () => [...document.querySelectorAll<HTMLButtonElement>('.ed-toolbar button')].find((b) => b.textContent === name && !b.disabled));
+  const saved = async () => (await store.projects.get(project!.id))!.scenes[0]!.layout.cutout;
+  const box = await until('the avatar on the canvas', () => document.querySelector<HTMLElement>('.ed-box[aria-label=Avatar]')); await act(async () => box.focus());
+  await act(async () => (await button('Remove background')).click());
+  await until('what is wrong', () => document.body.textContent?.includes('Background removal could not start in this browser'));
+  await button('Remove background'); expect(await saved()).toBeFalsy();
+  registerCutout(async () => (source) => source); await act(async () => (await button('Remove background')).click());
+  await button('Restore background'); await vi.waitFor(async () => expect(await saved()).toBe(true), 5000);
+  await act(async () => (await button('Restore background')).click()); await button('Remove background'); await vi.waitFor(async () => expect(await saved()).toBe(false), 5000);
+}, 30_000);

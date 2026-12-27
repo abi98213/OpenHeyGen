@@ -2,6 +2,7 @@ import type { Project, SceneElement } from '@openheygen/contracts';
 import { describe, expect, test } from 'vitest';
 import { splitAudio, encodeWav, padAudio, type DecodedAudio } from '../src/audio.ts';
 import { assetKey, avatarBox, avatarCrop, avatarKey, captionLines, containRect, coverCrop, drawFrame, fitText, isVisible, LINE_HEIGHT, wrapText } from '../src/compose.ts';
+import { cutoutFailed, loadCutout, registerCutout } from '../src/cutout.ts';
 import { createProject, createScene } from '../src/project.ts';
 import { pickRecordingType } from '../src/render.ts';
 import { buildTimeline, clipIndexAt, speechRanges } from '../src/timeline.ts';
@@ -71,6 +72,26 @@ test('drawFrame paints background, avatar, elements, captions, then the AI label
   const off = recorder(); drawFrame(off.ctx, { ...project, aiLabel: false }, 0, 0.1, new Map()); expect(off.log).not.toContain('text:AI-generated');
   expect(log.filter((l) => l === 'save').length).toBe(log.filter((l) => l === 'restore').length);
   expect(() => drawFrame(ctx, project, 9, 0, new Map())).not.toThrow();
+});
+
+test('a cut-out presenter replaces the picture only when the scene asks and the model is loaded', async () => {
+  const scene = createScene(); const images = new Map([[avatarKey(0), { name: 'photo', width: 100, height: 100 }]]) as unknown as Map<string, CanvasImageSource>;
+  const painted = (cutout: boolean) => {
+    const { ctx, log } = recorder();
+    drawFrame(ctx, { ...createProject(), scenes: [{ ...scene, layout: { ...scene.layout, cutout } }] }, 0, 0, images);
+    return log.filter((l) => l.startsWith('image:'));
+  };
+  registerCutout(() => Promise.reject(new Error('offline')));
+  await expect(loadCutout()).rejects.toThrow('Background removal could not start');
+  expect(painted(true)).toEqual(['image:photo']);
+  registerCutout(async () => () => ({ name: 'person', width: 50, height: 50 }) as unknown as CanvasImageSource);
+  await loadCutout();
+  expect(painted(true)).toEqual(['image:person']);
+  expect(painted(false)).toEqual(['image:photo']);
+  registerCutout(async () => () => { throw new Error('lost'); });
+  await loadCutout();
+  expect(painted(true)).toEqual(['image:photo']);
+  expect(cutoutFailed()).toBe(true);
 });
 
 test('timeline adds up and finds clips', () => {

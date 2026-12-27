@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 const allowed = {
   'packages/contracts': [], 'packages/ui-theme': ['react', 'lucide-react', '@fontsource'],
   'packages/providers': ['@openheygen/contracts'], 'packages/studio-core': ['@openheygen/contracts'],
-  'apps/web': ['@openheygen/contracts', '@openheygen/providers', '@openheygen/studio-core', '@openheygen/ui-theme', 'react', 'react-dom', 'lucide-react'],
+  'apps/web': ['@openheygen/contracts', '@openheygen/providers', '@openheygen/studio-core', '@openheygen/ui-theme', 'react', 'react-dom', 'lucide-react', '@mediapipe/tasks-vision'],
   // Plain JavaScript with nothing to install. It meets the page only through its web protocol.
   'apps/runner': ['node:'],
 };

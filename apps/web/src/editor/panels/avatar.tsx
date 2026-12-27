@@ -9,6 +9,7 @@ import { useApp, useAssetUrl } from '../../services.tsx';
 import { RecordingPill } from '../audio.tsx';
 import { ColorField, FileButton, percent, Section } from '../controls.tsx';
 import { useEditor, usePanelHead } from '../context.tsx';
+import { useRemoveBackground } from '../remove-background.ts';
 import { LAYOUTS } from '../toolbar.tsx';
 import { VoicePicker, VoiceSample, VoiceSliders } from '../voice.tsx';
 
@@ -40,7 +41,7 @@ export default function AvatarPanel() {
 
 function Presenter({ avatar }: { avatar: Avatar | undefined }) {
   const { store } = useApp(); const { state, scene, project, face, voiceFor, openTool } = useEditor(); const { voice, layout, background: bg } = scene;
-  const photo = useAssetUrl(avatar?.photoAssetId); const [choosing, setChoosing] = useState(false);
+  const photo = useAssetUrl(avatar?.photoAssetId); const [choosing, setChoosing] = useState(false); const cut = useRemoveBackground();
   const set = (patch: Partial<Scene>, key?: string) => state.updateScene(scene.id, patch, key ? { key: `${key}:${scene.id}` } : {});
   const setAll = (patch: Partial<Scene>) => state.update((p) => ({ ...p, scenes: p.scenes.map((s) => ({ ...s, ...patch })) }));
   const setLayout = (patch: Partial<AvatarLayout>, key?: string) => set({ layout: { ...layout, ...patch } }, key);
@@ -80,7 +81,10 @@ function Presenter({ avatar }: { avatar: Avatar | undefined }) {
     <Section id="ed-background" title="Background">
       <ColorField label="Colour" value={bg.kind === 'color' ? bg.color : ''} onChange={(color) => set({ background: { kind: 'color', color } }, 'background')} />
       <FileButton accept={PICTURE_TYPES.join(',')} onFiles={async ([file]) => { const asset = await store.addAsset({ kind: 'image', name: file!.name, blob: await cleanPicture(file!) }); state.updateScene(scene.id, { background: { kind: 'image', assetId: asset.id } }); }}>{bg.kind === 'image' ? 'Replace the picture' : 'Use a picture'}</FileButton>
-      <p className="small muted">The background shows around the avatar, so make the avatar smaller or use a circle to see it.</p>
+      {avatar ? <>
+        <div className="field"><span>Photo behind the person</span><Segmented label="Photo behind the person" value={cut.removed ? 'remove' : 'keep'} onChange={(v) => void cut.set(v === 'remove')} options={[{ value: 'keep', label: 'Keep' }, { value: 'remove', label: cut.loading ? 'Getting ready' : 'Remove' }]} /></div>
+        <p className="small muted">{cut.removed ? 'The scene background now shows behind the person. A photo without a person stays as it is.' : 'The scene background shows around the avatar. Remove the background of the avatar, make it smaller or use a circle to see more of it.'} Removing is free and runs on your device. The first time downloads about 12 MB.</p>
+      </> : null}
       {many ? <Button block onClick={() => setAll({ background: bg })}>Use this background in all scenes</Button> : null}
     </Section>
   </>;
